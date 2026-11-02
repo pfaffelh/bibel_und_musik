@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Musik und Bibel</title>
+<style>
+:root {
+  --bg: #fbfaf7; --fg: #1d1c1a; --muted: #6b675f; --line: #e3dfd6; --card: #ffffff;
+  --accent: #7a3b1d; --chip: #f2ece2; --chip-fg: #5a3a22; --focus: #b7652f;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #171614; --fg: #ebe7df; --muted: #a39d92; --line: #34312c; --card: #1f1e1b;
+          --accent: #e0a37a; --chip: #2c2824; --chip-fg: #e7c9ad; --focus: #e0a37a; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+       font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+header { padding: 32px 0 16px; border-bottom: 1px solid var(--line); }
+h1 { font-family: Georgia, "Times New Roman", serif; font-weight: normal; font-size: 2rem; margin: 0; }
+.sub { color: var(--muted); margin: 4px 0 0; }
+.controls { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 16px 0 12px;
+            border-bottom: 1px solid var(--line); }
+#q { width: 100%; font: inherit; font-size: 1.1rem; padding: 10px 12px; border: 1px solid var(--line);
+     border-radius: 6px; background: var(--card); color: var(--fg); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+select, button { font: inherit; font-size: .9rem; padding: 6px 8px; border: 1px solid var(--line);
+                 border-radius: 6px; background: var(--card); color: var(--fg); }
+button { cursor: pointer; }
+#q:focus, select:focus, button:focus-visible, .entry summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+#count { color: var(--muted); font-size: .9rem; margin: 12px 0 4px; }
+.hint { color: var(--muted); font-size: .85rem; margin-top: 8px; }
+ol { list-style: none; padding: 0; margin: 0; }
+.entry { border-bottom: 1px solid var(--line); }
+.entry summary { list-style: none; cursor: pointer; padding: 12px 4px; }
+.entry summary::-webkit-details-marker { display: none; }
+.entry[open] summary { background: var(--card); }
+.t { font-family: Georgia, "Times New Roman", serif; font-size: 1.1rem; }
+.meta { color: var(--muted); font-size: .9rem; }
+.chips { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { font-size: .8rem; background: var(--chip); color: var(--chip-fg); border: 0; border-radius: 10px;
+        padding: 1px 8px; cursor: pointer; }
+.chip.b { font-weight: 600; }
+dl { display: grid; grid-template-columns: 11rem 1fr; gap: 4px 16px; margin: 0; padding: 4px 4px 16px;
+     background: var(--card); font-size: .92rem; }
+dt { color: var(--muted); }
+dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 600px) { dl { grid-template-columns: 1fr; } dt { margin-top: 6px; } }
+#more { display: block; margin: 16px auto; }
+#more[hidden] { display: none; }
+footer { color: var(--muted); font-size: .85rem; padding: 24px 0 40px; border-top: 1px solid var(--line); margin-top: 24px; }
+mark { background: #f3d9a4; color: inherit; border-radius: 2px; }
+@media (prefers-color-scheme: dark) { mark { background: #6b4a1c; } }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Musik und Bibel</h1>
+  <p class="sub">Werkverzeichnis biblischer Stoffe in der Musik · Werner Berg</p>
+</header>
+
+<div class="controls">
+  <div class="wrap">
+    <input id="q" type="search" placeholder="Suche: Titel, Komponist, Person, Thema, Bibelstelle …" autocomplete="off" aria-label="Suche">
+    <div class="filters">
+      <select id="buch" aria-label="Biblisches Buch"></select>
+      <select id="gattung" aria-label="Gattung"></select>
+      <select id="jh" aria-label="Jahrhundert"></select>
+      <select id="sort" aria-label="Sortierung">
+        <option value="k">Sortiert nach Komponist</option>
+        <option value="t">Sortiert nach Titel</option>
+        <option value="j">Sortiert nach Jahr</option>
+      </select>
+      <button id="reset" type="button">Zurücksetzen</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <p id="count" aria-live="polite">Lade Daten …</p>
+  <ol id="list"></ol>
+  <button id="more" type="button" hidden>Weitere anzeigen</button>
+</main>
+
+<footer class="wrap">
+  © Werner Berg. Alle Rechte vorbehalten. Die Daten dürfen ohne Zustimmung des Autors weder vervielfältigt noch weitergegeben werden.<br>
+  Suche: Mehrere Wörter müssen alle vorkommen; Groß-/Kleinschreibung und Akzente spielen keine Rolle. Ein Klick auf eine Bibelstelle oder ein Schlagwort sucht danach.
+</footer>
+
+<script src="daten.js"></script>
+<script>
+(function () {
+  const D = window.DATEN, M = window.META, PAGE = 50;
+  const $ = id => document.getElementById(id);
+  const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss");
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const jh = j => j ? Math.floor((j - 1) / 100) + 1 : 0;
+  const FIELDS = [["Untertitel","Untertitel"],["Komponist","Komponist"],["Urauffuehrung","Uraufführung"],
+    ["Gattung_Besetzung","Gattung / Besetzung"],["Librettist_Textdichter","Librettist / Textdichter"],
+    ["Bibelstellen","Bibelstellen"],["Schlagwoerter","Schlagwörter"],["Quellen_Ueberlieferung","Quellen / Überlieferung"],
+    ["Druck_Ausgabe","Druck / Ausgabe"],["Literatur","Literatur"],["Weitere_Beteiligte","Weitere Beteiligte"],["Abstract","Bemerkungen"]];
+
+  D.forEach((r, i) => { r.i = i; r.h = norm(FIELDS.map(f => r[f[0]] || "").concat(r.Titel || "").join(" \u0001 ")); });
+
+  // Filter-Auswahl befüllen
+  const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
+  const bcount = {}; D.forEach(r => r.b.forEach(b => bcount[b] = (bcount[b] || 0) + 1));
+  const grp = (label, list) => { const o = list.filter(b => bcount[b]).map(b => opt(b, `${b} (${bcount[b]})`)).join("");
+                                  return o ? `<optgroup label="${label}">${o}</optgroup>` : ""; };
+  $("buch").innerHTML = opt("", "Alle biblischen Bücher") + grp("Altes Testament", M.buecherAT) +
+                        grp("Neues Testament", M.buecherNT) + grp("Sonstige", M.sonstige);
+  const gcount = {}; D.forEach(r => r.g.forEach(g => gcount[g] = (gcount[g] || 0) + 1));
+  $("gattung").innerHTML = opt("", "Alle Gattungen") + M.gattungen.filter(g => gcount[g]).map(g => opt(g, `${g} (${gcount[g]})`)).join("");
+  const jcount = {}; D.forEach(r => { const c = jh(r.j); jcount[c] = (jcount[c] || 0) + 1; });
+  $("jh").innerHTML = opt("", "Alle Jahrhunderte") + Object.keys(jcount).map(Number).filter(c => c).sort((a, b) => a - b)
+      .map(c => opt(c, `${c}. Jahrhundert (${jcount[c]})`)).join("") + (jcount[0] ? opt("0", `ohne Jahresangabe (${jcount[0]})`) : "");
+
+  let res = [], shown = 0, terms = [];
+
+  function hl(s) {
+    let out = esc(s);
+    if (!terms.length) return out;
+    // Markierung nur bei Treffern ohne Akzentunterschiede, damit Positionen stimmen
+    const re = new RegExp("(" + terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "gi");
+    return out.replace(/(<[^>]*>)|([^<]+)/g, (m, tag, txt) => tag || txt.replace(re, "<mark>$1</mark>"));
+  }
+  const chips = (s, cls) => s ? s.split("; ").map(x => `<button type="button" class="chip ${cls}" data-q="${esc(x)}">${hl(x)}</button>`).join("") : "";
+
+  function item(r) {
+    const meta = [r.Komponist, r.Urauffuehrung, r.Gattung_Besetzung].filter(Boolean).map(hl).join(" · ");
+    const dl = FIELDS.filter(f => r[f[0]]).map(f => `<dt>${f[1]}</dt><dd>${hl(r[f[0]])}</dd>`).join("");
+    return `<li><details class="entry" id="w-${r.id}"><summary>
+      <div class="t">${hl(r.Titel || "(ohne Titel)")}</div>
+      ${meta ? `<div class="meta">${meta}</div>` : ""}
+      <div class="chips">${chips(r.Bibelstellen, "b")}${chips(r.Schlagwoerter, "")}</div>
+      </summary><dl>${dl}</dl></details></li>`;
+  }
+
+  function render(more) {
+    if (!more) { $("list").innerHTML = ""; shown = 0; }
+    const part = res.slice(shown, shown + PAGE);
+    $("list").insertAdjacentHTML("beforeend", part.map(item).join(""));
+    shown += part.length;
+    $("count").textContent = res.length === D.length ? `${D.length} Werke` :
+      `${res.length} von ${D.length} Werken` + (res.length ? "" : " – keine Treffer");
+    $("more").hidden = shown >= res.length;
+    $("more").textContent = `Weitere ${Math.min(PAGE, res.length - shown)} anzeigen`;
+  }
+
+  function run() {
+    const q = $("q").value.trim(), b = $("buch").value, g = $("gattung").value, c = $("jh").value, s = $("sort").value;
+    terms = norm(q).split(/\s+/).filter(Boolean);
+    res = D.filter(r => (!b || r.b.includes(b)) && (!g || r.g.includes(g)) &&
+                        (c === "" || jh(r.j) === +c) && terms.every(t => r.h.includes(t)));
+    if (s === "t") res.sort((x, y) => (x.Titel || "").localeCompare(y.Titel || "", "de"));
+    else if (s === "j") res.sort((x, y) => (x.j || 9999) - (y.j || 9999) || x.i - y.i);
+    // Markierung arbeitet auf Originaltext: Suchbegriffe ohne Akzent-Normalisierung verwenden
+    terms = q.split(/\s+/).filter(Boolean);
+    render(false);
+    const p = new URLSearchParams();
+    if (q) p.set("q", q); if (b) p.set("b", b); if (g) p.set("g", g); if (c) p.set("c", c); if (s !== "k") p.set("s", s);
+    const h = p.toString();
+    history.replaceState(null, "", h ? "#" + h : location.pathname + location.search);
+  }
+
+  function fromHash() {
+    const p = new URLSearchParams(location.hash.slice(1));
+    $("q").value = p.get("q") || ""; $("buch").value = p.get("b") || ""; $("gattung").value = p.get("g") || "";
+    $("jh").value = p.get("c") || ""; $("sort").value = p.get("s") || "k";
+    if ($("buch").selectedIndex < 0) $("buch").value = "";
+    if ($("gattung").selectedIndex < 0) $("gattung").value = "";
+    if ($("jh").selectedIndex < 0) $("jh").value = "";
+    if ($("sort").selectedIndex < 0) $("sort").value = "k";
+  }
+
+  let timer;
+  $("q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 150); });
+  ["buch", "gattung", "jh", "sort"].forEach(id => $(id).addEventListener("change", run));
+  $("reset").addEventListener("click", () => { location.hash = ""; fromHash(); run(); $("q").focus(); });
+  $("more").addEventListener("click", () => render(true));
+  $("list").addEventListener("click", e => {
+    const c = e.target.closest(".chip"); if (!c) return;
+    e.preventDefault(); $("q").value = c.dataset.q; run(); window.scrollTo({ top: 0 });
+  });
+  window.addEventListener("hashchange", () => { fromHash(); run(); });
+
+  fromHash(); run();
+})();
+</script>
+</body>
+</html>
