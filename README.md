@@ -9,10 +9,14 @@ erschlossen nach Bibelstellen, biblischen Personen und Themen.
 
 ## Rechte
 
-© Werner Berg. Alle Rechte vorbehalten.
+© Werner Berg. Die Daten stehen unter der Lizenz
+[Creative Commons Namensnennung 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.de),
+siehe `LICENSE`. Nutzung frei bei Nennung von Werner Berg als Urheber.
 
-Die Daten sind nur zur Ansicht freigegeben. Ohne ausdrückliche Zustimmung des Autors dürfen sie
-weder vervielfältigt noch weitergegeben oder an anderer Stelle veröffentlicht werden.
+Zitiervorschlag: Berg, Werner: Musik und Bibel. Werkverzeichnis biblischer Stoffe in der Musik.
+https://musikundbibel.de (Lizenz: CC BY 4.0)
+
+Webseite: https://musikundbibel.de
 
 ## Aufbau
 
@@ -21,5 +25,5 @@ weder vervielfältigt noch weitergegeben oder an anderer Stelle veröffentlicht 
 - `scripts/build_web.py`: erzeugt aus der CSV die Seite in `docs/`: `daten.js` für die Suche, eine Seite pro Werk
   (`werk/`), pro biblischem Buch (`buch/`) und pro Komponist mit mindestens zwei Werken (`komponist/`), die Übersichten
   `buecher.html` und `komponisten.html` sowie `sitemap.xml`. Aufruf `python3 scripts/build_web.py`.
-  Oben im Skript: `SITE_URL` (Domain) und `INDEXIEREN` (Suchmaschinen erlauben, derzeit aus).
-- `docs/`: statische Suchseite (GitHub Pages, Quelle: Branch `main`, Ordner `/docs`)
+  Oben im Skript: `SITE_URL` (Domain) und `INDEXIEREN` (Suchmaschinen erlauben).
+- `docs/`: die fertige Webseite (GitHub Pages, Quelle: Branch `main`, Ordner `/docs`, Domain in `docs/CNAME`)

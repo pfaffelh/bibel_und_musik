@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Bitte zitieren Sie die Daten so:"
+title: "Musik und Bibel. Werkverzeichnis biblischer Stoffe in der Musik"
+type: dataset
+authors:
+  - family-names: Berg
+    given-names: Werner
+license: CC-BY-4.0
+url: "https://musikundbibel.de"
+repository-code: "https://github.com/pfaffelh/bibel_und_musik"

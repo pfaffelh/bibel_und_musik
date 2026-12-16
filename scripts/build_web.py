@@ -13,13 +13,17 @@ src = sys.argv[1] if len(sys.argv) > 1 else os.path.join("data", "musik_und_bibe
 outdir = sys.argv[2] if len(sys.argv) > 2 else "docs"
 
 # --- Einstellungen ---------------------------------------------------------------
-SITE_URL = "https://bibelundmusik.de"   # für canonical-Links und sitemap.xml
-INDEXIEREN = False                       # erst nach schriftlicher Freigabe auf True setzen
-RECHTE = "© Werner Berg. Alle Rechte vorbehalten."
+DOMAIN = "musikundbibel.de"
+SITE_URL = "https://" + DOMAIN           # für canonical-Links und sitemap.xml
+INDEXIEREN = True                        # Suchmaschinen erlaubt (robots.txt, Meta-Tag)
+LIZENZ_URL = "https://creativecommons.org/licenses/by/4.0/deed.de"
+RECHTE = "© Werner Berg. Lizenz: CC BY 4.0."
+CSV = "musik_und_bibel.csv"              # wird nach docs/ kopiert und zum Download angeboten
+ZITAT = f"Berg, Werner: Musik und Bibel. Werkverzeichnis biblischer Stoffe in der Musik. {SITE_URL}"
 ROBOTS = "index, follow" if INDEXIEREN else "noindex, nofollow, noarchive"
 BETREIBER = {"name": "Peter Pfaffelhuber", "strasse": "Schwarzwaldstr. 47c", "ort": "79189 Bad Krozingen",
              "land": "Deutschland", "email": "pfaffelh@gmail.com"}
-HOSTER = "netlify"                       # beim Umzug auf GitHub Pages auf "github" umstellen
+HOSTER = "github"                        # "github" (GitHub Pages) oder "netlify"
 HOSTER_TEXT = {
     "netlify": ("Netlify, Inc., San Francisco (USA)",
                 "https://www.netlify.com/privacy/"),
@@ -166,7 +170,9 @@ def seite(pfad, titel, beschreibung, inhalt, tiefe, jsonld=None):
 <main class="wrap seite">
 {inhalt}
 </main>
-<footer class="wrap">{e(RECHTE)} Die Daten dürfen ohne Zustimmung des Autors weder vervielfältigt noch weitergegeben werden.<br>
+<footer class="wrap">© Werner Berg. Die Daten stehen unter der Lizenz <a href="{LIZENZ_URL}">CC BY 4.0</a>:
+freie Nutzung bei Nennung von Werner Berg als Urheber.<br>
+<a href="{up}{CSV}">Daten herunterladen (CSV)</a> · <a href="{up}impressum.html#lizenz">Lizenz und Zitierweise</a> ·
 <a href="{up}impressum.html">Impressum</a> · <a href="{up}datenschutz.html">Datenschutz</a></footer>
 </body>
 </html>
@@ -218,12 +224,14 @@ for r in recs:
 <p class="meta">{komp_link(r, "../")}{" · " + kopf if kopf else ""}</p>
 {'<div class="chips">' + "".join(chips) + "</div>" if chips else ""}
 <dl>{"".join(dl)}</dl>
-<p class="zitier">Zitieren: Werner Berg, <i>Musik und Bibel</i>, Eintrag „{e(r["Titel"])}“ ({e(name)}), {e(url)}</p>"""
+<p class="zitier">Zitieren: Werner Berg, <i>Musik und Bibel</i>, Eintrag „{e(r["Titel"])}“ ({e(name)}), {e(url)}
+(Lizenz: CC BY 4.0)</p>"""
     beschr = f"{r['Titel']}: {r.get('Gattung_Besetzung') or 'Werk'} von {name}" + \
              (f", {r['Urauffuehrung']}" if r.get("Urauffuehrung") else "") + \
              (f". Bibelstellen: {', '.join(stellen)}" if stellen else "") + \
              ". Aus dem Werkverzeichnis „Musik und Bibel“ von Werner Berg."
     ld = {"@context": "https://schema.org", "@type": "MusicComposition", "name": r["Titel"], "url": url,
+          "license": "https://creativecommons.org/licenses/by/4.0/",
           "isPartOf": {"@type": "Dataset", "name": "Musik und Bibel", "url": SITE_URL + "/",
                        "creator": {"@type": "Person", "name": "Werner Berg"}}}
     if name not in ("Anonym", "Unbekannt"): ld["composer"] = {"@type": "Person", "name": name}
@@ -312,8 +320,17 @@ seite("impressum.html", "Impressum | Musik und Bibel", "Impressum der Webseite �
 <address>{e(B["name"])}<br>{e(B["strasse"])}<br>{e(B["ort"])}<br>{e(B["land"])}</address>
 <p>E-Mail: {mail}</p>
 <h2>Urheber der Datenbank</h2>
-<p>Das Werkverzeichnis „Musik und Bibel“ hat Prof. Dr. Werner Berg (Bochum) zusammengestellt. {e(RECHTE)}
+<p>Das Werkverzeichnis „Musik und Bibel“ hat Prof. Dr. Werner Berg (Bochum) zusammengestellt.
 Webseite und technische Umsetzung: {e(B["name"])}.</p>
+<h2 id="lizenz">Lizenz, Download und Zitierweise</h2>
+<p>© Werner Berg. Die Daten stehen unter der Lizenz
+<a href="{LIZENZ_URL}">Creative Commons Namensnennung 4.0 International (CC BY 4.0)</a>.
+Sie dürfen die Daten kopieren, weitergeben, bearbeiten und für beliebige Zwecke nutzen, auch kommerziell,
+sofern Sie Werner Berg als Urheber nennen, die Lizenz angeben und kenntlich machen, ob Sie Änderungen
+vorgenommen haben.</p>
+<p>Gesamtdaten: <a href="{CSV}">{CSV}</a> (CSV, UTF-8, eine Zeile pro Werk).</p>
+<p>Zitiervorschlag: {e(ZITAT)} (Lizenz: CC BY 4.0). Einzelne Werke haben eine eigene, dauerhafte Adresse,
+die auf der jeweiligen Werkseite angegeben ist.</p>
 <h2>Richtigkeit der Angaben</h2>
 <p>Die Einträge geben die Sammlung von Werner Berg wieder, wie sie in seiner Datenbank vorliegt. Für Richtigkeit und
 Vollständigkeit wird keine Gewähr übernommen. Hinweise auf Fehler nehmen wir gern unter {mail} entgegen.</p>
@@ -346,6 +363,14 @@ Dabei können Daten in die USA übermittelt werden. Datenschutzhinweise des Host
 Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21). Außerdem können Sie sich bei einer
 Datenschutz-Aufsichtsbehörde beschweren (Art. 77), etwa beim Landesbeauftragten für den Datenschutz und die
 Informationsfreiheit Baden-Württemberg.</p>""", 0)
+
+# --- CSV, robots.txt, CNAME ----------------------------------------------------------------------
+shutil.copyfile(src, os.path.join(outdir, CSV))
+with open(os.path.join(outdir, "robots.txt"), "w", encoding="utf-8") as f:
+    f.write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n" if INDEXIEREN
+            else "User-agent: *\nDisallow: /\n")
+with open(os.path.join(outdir, "CNAME"), "w", encoding="utf-8") as f:   # für GitHub Pages
+    f.write(DOMAIN + "\n")
 
 # --- sitemap.xml ------------------------------------------------------------------------------
 urls = ["", "buecher.html", "komponisten.html"] + [f"buch/{bslug[b]}.html" for b in BOOKS if b in proBuch] \
