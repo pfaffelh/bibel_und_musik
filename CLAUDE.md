@@ -14,9 +14,7 @@ etwa 9100 Werke mit biblischen Stoffen, vor allem Oratorien, Passionen, Kantaten
 - Repo: https://github.com/pfaffelh/bibel_und_musik
 - Ziel: https://musikundbibel.de über GitHub Pages (Branch `main`, Ordner `/docs`, `docs/CNAME`),
   Domain bei INWX wie bei hybridcal (A-Records auf 185.199.108–111.153).
-- Übergangsweise noch https://bibelundmusik.netlify.app/ (Netlify). `netlify.toml` setzt dort
-  `X-Robots-Tag: noindex`, damit die netlify.app-Adresse nicht als Duplikat indiziert wird. Nach dem Umzug
-  die Netlify-Seite löschen.
+- Netlify (https://bibelundmusik.netlify.app/) wurde bis Dezember 2026 genutzt; `netlify.toml` ist entfernt.
 - Impressum und Datenschutz erzeugt `build_web.py` (`BETREIBER`, `HOSTER`).
 
 ## Aufbau und Ablauf
