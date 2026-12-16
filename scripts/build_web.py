@@ -17,6 +17,15 @@ SITE_URL = "https://bibelundmusik.de"   # für canonical-Links und sitemap.xml
 INDEXIEREN = False                       # erst nach schriftlicher Freigabe auf True setzen
 RECHTE = "© Werner Berg. Alle Rechte vorbehalten."
 ROBOTS = "index, follow" if INDEXIEREN else "noindex, nofollow, noarchive"
+BETREIBER = {"name": "Peter Pfaffelhuber", "strasse": "Schwarzwaldstr. 47c", "ort": "79189 Bad Krozingen",
+             "land": "Deutschland", "email": "pfaffelh@gmail.com"}
+HOSTER = "netlify"                       # beim Umzug auf GitHub Pages auf "github" umstellen
+HOSTER_TEXT = {
+    "netlify": ("Netlify, Inc., San Francisco (USA)",
+                "https://www.netlify.com/privacy/"),
+    "github": ("GitHub, Inc., San Francisco (USA), über GitHub Pages",
+               "https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement"),
+}
 
 # --- Bücher und Gattungen ----------------------------------------------------------
 AT = [("Gen", "Genesis"), ("Ex", "Exodus"), ("Lev", "Levitikus"), ("Num", "Numeri"), ("Dtn", "Deuteronomium"),
@@ -157,7 +166,8 @@ def seite(pfad, titel, beschreibung, inhalt, tiefe, jsonld=None):
 <main class="wrap seite">
 {inhalt}
 </main>
-<footer class="wrap">{e(RECHTE)} Die Daten dürfen ohne Zustimmung des Autors weder vervielfältigt noch weitergegeben werden.</footer>
+<footer class="wrap">{e(RECHTE)} Die Daten dürfen ohne Zustimmung des Autors weder vervielfältigt noch weitergegeben werden.<br>
+<a href="{up}impressum.html">Impressum</a> · <a href="{up}datenschutz.html">Datenschutz</a></footer>
 </body>
 </html>
 """
@@ -293,6 +303,49 @@ for c, namen in buchst.items():
     teile.append("</ul>")
 seite("komponisten.html", "Komponisten | Musik und Bibel",
       f"{len(komp)} Komponisten musikalischer Werke zu biblischen Stoffen, alphabetisch.", "".join(teile), 0)
+
+# --- Impressum und Datenschutz -------------------------------------------------------------
+B = BETREIBER
+mail = f'<a href="mailto:{e(B["email"])}">{e(B["email"])}</a>'
+seite("impressum.html", "Impressum | Musik und Bibel", "Impressum der Webseite „Musik und Bibel“.", f"""<h1>Impressum</h1>
+<p>Angaben gemäß § 5 DDG; verantwortlich für den Inhalt nach § 18 Abs. 2 MStV:</p>
+<address>{e(B["name"])}<br>{e(B["strasse"])}<br>{e(B["ort"])}<br>{e(B["land"])}</address>
+<p>E-Mail: {mail}</p>
+<h2>Urheber der Datenbank</h2>
+<p>Das Werkverzeichnis „Musik und Bibel“ hat Prof. Dr. Werner Berg (Bochum) zusammengestellt. {e(RECHTE)}
+Webseite und technische Umsetzung: {e(B["name"])}.</p>
+<h2>Richtigkeit der Angaben</h2>
+<p>Die Einträge geben die Sammlung von Werner Berg wieder, wie sie in seiner Datenbank vorliegt. Für Richtigkeit und
+Vollständigkeit wird keine Gewähr übernommen. Hinweise auf Fehler nehmen wir gern unter {mail} entgegen.</p>
+<h2>Haftung für Inhalte</h2>
+<p>Als Diensteanbieter sind wir nach § 7 Abs. 1 DDG für eigene Inhalte auf diesen Seiten nach den allgemeinen
+Gesetzen verantwortlich. Nach §§ 8 bis 10 DDG sind wir jedoch nicht verpflichtet, übermittelte oder gespeicherte
+fremde Informationen zu überwachen. Verpflichtungen zur Entfernung oder Sperrung von Informationen nach den
+allgemeinen Gesetzen bleiben unberührt.</p>""", 0)
+
+hname, hurl = HOSTER_TEXT[HOSTER]
+seite("datenschutz.html", "Datenschutz | Musik und Bibel", "Datenschutzerklärung der Webseite „Musik und Bibel“.",
+      f"""<h1>Datenschutzerklärung</h1>
+<p>Diese Webseite ist ein nicht kommerzielles Angebot. Sie setzt keine Cookies, verwendet kein Tracking und keine
+Analysedienste und lädt keine Inhalte von fremden Servern (keine Schriften, Skripte oder Karten Dritter).
+Die Suche läuft vollständig in Ihrem Browser; Suchbegriffe werden nicht an uns übertragen.</p>
+<h2>Verantwortlicher</h2>
+<p>Verantwortlich im Sinne der DSGVO ist {e(B["name"])}, {e(B["strasse"])}, {e(B["ort"])}, E-Mail: {mail}.</p>
+<h2>Hosting und Server-Logs</h2>
+<p>Die Webseite wird bei {e(hname)} gehostet. Bei jedem Aufruf verarbeitet der Hoster technisch notwendige Daten:
+IP-Adresse, Datum und Uhrzeit, aufgerufene Adresse, Browser und Betriebssystem. Diese Daten dienen nur dem
+technischen Betrieb und der Sicherheit der Webseite und werden nicht mit anderen Daten zusammengeführt.
+Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren Bereitstellung).
+Dabei können Daten in die USA übermittelt werden. Datenschutzhinweise des Hosters:
+<a href="{e(hurl)}">{e(hurl)}</a></p>
+<h2>Kontakt per E-Mail</h2>
+<p>Wenn Sie uns per E-Mail schreiben, verwenden wir Ihre Angaben nur zur Bearbeitung Ihrer Anfrage
+(Art. 6 Abs. 1 lit. f DSGVO) und löschen sie, wenn sie dafür nicht mehr gebraucht werden.</p>
+<h2>Ihre Rechte</h2>
+<p>Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der
+Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21). Außerdem können Sie sich bei einer
+Datenschutz-Aufsichtsbehörde beschweren (Art. 77), etwa beim Landesbeauftragten für den Datenschutz und die
+Informationsfreiheit Baden-Württemberg.</p>""", 0)
 
 # --- sitemap.xml ------------------------------------------------------------------------------
 urls = ["", "buecher.html", "komponisten.html"] + [f"buch/{bslug[b]}.html" for b in BOOKS if b in proBuch] \
