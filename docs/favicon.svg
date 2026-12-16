@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#7a3b1d"/>
+  <g transform="translate(32 32) scale(1.1) translate(-32 -31.5)">
+  <!-- aufgeschlagenes Buch -->
+  <path d="M7 44 C16 40 25 41 32 46 C39 41 48 40 57 44 L57 54 C48 50 39 51 32 56 C25 51 16 50 7 54 Z" fill="#f2ece2"/>
+  <path d="M32 46 L32 56" stroke="#7a3b1d" stroke-width="2"/>
+  <!-- zwei verbundene Achtelnoten -->
+  <ellipse cx="21" cy="33" rx="6" ry="4.6" transform="rotate(-22 21 33)" fill="#f2ece2"/>
+  <ellipse cx="41" cy="29" rx="6" ry="4.6" transform="rotate(-22 41 29)" fill="#f2ece2"/>
+  <rect x="25" y="11" width="3.2" height="22" fill="#f2ece2"/>
+  <rect x="45" y="7" width="3.2" height="22" fill="#f2ece2"/>
+  <path d="M25 11 L48.2 7 L48.2 13 L25 17 Z" fill="#f2ece2"/>
+  </g>
+</svg>

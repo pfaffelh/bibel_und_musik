@@ -159,6 +159,9 @@ def seite(pfad, titel, beschreibung, inhalt, tiefe, jsonld=None):
 <meta name="description" content="{e(beschreibung)}">
 <link rel="canonical" href="{SITE_URL}/{pfad}">
 <link rel="stylesheet" href="{up}stil.css">
+<link rel="icon" href="{up}favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{up}favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="{up}apple-touch-icon.png">
 {ld}</head>
 <body>
 <header class="wrap">
