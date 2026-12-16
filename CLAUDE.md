@@ -16,6 +16,7 @@ etwa 9100 Werke mit biblischen Stoffen, vor allem Oratorien, Passionen, Kantaten
   Domain bei INWX wie bei hybridcal (A-Records auf 185.199.108–111.153).
 - Netlify (https://bibelundmusik.netlify.app/) wurde bis Dezember 2026 genutzt; `netlify.toml` ist entfernt.
 - Impressum und Datenschutz erzeugt `build_web.py` (`BETREIBER`, `HOSTER`).
+- `docs/googledf6e9127de3bf9da.html` ist die Bestätigung für die Google Search Console (URL-Präfix-Property). Nicht löschen.
 
 ## Aufbau und Ablauf
 
