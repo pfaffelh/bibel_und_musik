@@ -18,5 +18,8 @@ weder vervielfältigt noch weitergegeben oder an anderer Stelle veröffentlicht 
 
 - `data/musik_und_bibel.csv`: die Daten (UTF-8, eine Zeile pro Werk)
 - `scripts/export_citavi_csv.py`: Export aus dem Citavi-5-Projekt, Aufruf `python3 scripts/export_citavi_csv.py <datei.ctv5> data/musik_und_bibel.csv`
-- `scripts/build_web.py`: erzeugt `docs/daten.js` aus der CSV, Aufruf `python3 scripts/build_web.py`
+- `scripts/build_web.py`: erzeugt aus der CSV die Seite in `docs/`: `daten.js` für die Suche, eine Seite pro Werk
+  (`werk/`), pro biblischem Buch (`buch/`) und pro Komponist mit mindestens zwei Werken (`komponist/`), die Übersichten
+  `buecher.html` und `komponisten.html` sowie `sitemap.xml`. Aufruf `python3 scripts/build_web.py`.
+  Oben im Skript: `SITE_URL` (Domain) und `INDEXIEREN` (Suchmaschinen erlauben, derzeit aus).
 - `docs/`: statische Suchseite (GitHub Pages, Quelle: Branch `main`, Ordner `/docs`)

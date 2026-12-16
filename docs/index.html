@@ -5,60 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>Musik und Bibel</title>
-<style>
-:root {
-  --bg: #fbfaf7; --fg: #1d1c1a; --muted: #6b675f; --line: #e3dfd6; --card: #ffffff;
-  --accent: #7a3b1d; --chip: #f2ece2; --chip-fg: #5a3a22; --focus: #b7652f;
-}
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #171614; --fg: #ebe7df; --muted: #a39d92; --line: #34312c; --card: #1f1e1b;
-          --accent: #e0a37a; --chip: #2c2824; --chip-fg: #e7c9ad; --focus: #e0a37a; }
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--fg);
-       font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
-header { padding: 32px 0 16px; border-bottom: 1px solid var(--line); }
-h1 { font-family: Georgia, "Times New Roman", serif; font-weight: normal; font-size: 2rem; margin: 0; }
-.sub { color: var(--muted); margin: 4px 0 0; }
-.controls { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 16px 0 12px;
-            border-bottom: 1px solid var(--line); }
-#q { width: 100%; font: inherit; font-size: 1.1rem; padding: 10px 12px; border: 1px solid var(--line);
-     border-radius: 6px; background: var(--card); color: var(--fg); }
-.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
-select, button { font: inherit; font-size: .9rem; padding: 6px 8px; border: 1px solid var(--line);
-                 border-radius: 6px; background: var(--card); color: var(--fg); }
-button { cursor: pointer; }
-#q:focus, select:focus, button:focus-visible, .entry summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-#count { color: var(--muted); font-size: .9rem; margin: 12px 0 4px; }
-.hint { color: var(--muted); font-size: .85rem; margin-top: 8px; }
-ol { list-style: none; padding: 0; margin: 0; }
-.entry { border-bottom: 1px solid var(--line); }
-.entry summary { list-style: none; cursor: pointer; padding: 12px 4px; }
-.entry summary::-webkit-details-marker { display: none; }
-.entry[open] summary { background: var(--card); }
-.t { font-family: Georgia, "Times New Roman", serif; font-size: 1.1rem; }
-.meta { color: var(--muted); font-size: .9rem; }
-.chips { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; }
-.chip { font-size: .8rem; background: var(--chip); color: var(--chip-fg); border: 0; border-radius: 10px;
-        padding: 1px 8px; cursor: pointer; }
-.chip.b { font-weight: 600; }
-dl { display: grid; grid-template-columns: 11rem 1fr; gap: 4px 16px; margin: 0; padding: 4px 4px 16px;
-     background: var(--card); font-size: .92rem; }
-dt { color: var(--muted); }
-dd { margin: 0; overflow-wrap: anywhere; }
-@media (max-width: 600px) { dl { grid-template-columns: 1fr; } dt { margin-top: 6px; } }
-#more { display: block; margin: 16px auto; }
-#more[hidden] { display: none; }
-footer { color: var(--muted); font-size: .85rem; padding: 24px 0 40px; border-top: 1px solid var(--line); margin-top: 24px; }
-mark { background: #f3d9a4; color: inherit; border-radius: 2px; }
-@media (prefers-color-scheme: dark) { mark { background: #6b4a1c; } }
-</style>
+<link rel="stylesheet" href="stil.css">
 </head>
 <body>
 <header class="wrap">
   <h1>Musik und Bibel</h1>
   <p class="sub">Werkverzeichnis biblischer Stoffe in der Musik · Werner Berg</p>
+  <nav class="nav"><a href="buecher.html">Biblische Bücher</a> · <a href="komponisten.html">Komponisten</a></nav>
 </header>
 
 <div class="controls">
@@ -120,11 +73,22 @@ mark { background: #f3d9a4; color: inherit; border-radius: 2px; }
   let res = [], shown = 0, terms = [];
 
   function hl(s) {
-    let out = esc(s);
-    if (!terms.length) return out;
-    // Markierung nur bei Treffern ohne Akzentunterschiede, damit Positionen stimmen
-    const re = new RegExp("(" + terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "gi");
-    return out.replace(/(<[^>]*>)|([^<]+)/g, (m, tag, txt) => tag || txt.replace(re, "<mark>$1</mark>"));
+    s = String(s);
+    if (!terms.length) return esc(s);
+    // Jedes Zeichen einzeln normalisieren, damit Positionen im Original erhalten bleiben
+    const chars = Array.from(s), map = [];
+    let n = "";
+    chars.forEach((c, i) => { const x = norm(c); for (let k = 0; k < x.length; k++) map.push(i); n += x; });
+    const on = new Array(chars.length).fill(false);
+    terms.forEach(t => { for (let p = n.indexOf(t); p >= 0; p = n.indexOf(t, p + 1))
+      for (let k = p; k < p + t.length; k++) on[map[k]] = true; });
+    let out = "", open = false;
+    chars.forEach((c, i) => {
+      if (on[i] && !open) { out += "<mark>"; open = true; }
+      if (!on[i] && open) { out += "</mark>"; open = false; }
+      out += esc(c);
+    });
+    return out + (open ? "</mark>" : "");
   }
   const chips = (s, cls) => s ? s.split("; ").map(x => `<button type="button" class="chip ${cls}" data-q="${esc(x)}">${hl(x)}</button>`).join("") : "";
 
@@ -135,7 +99,7 @@ mark { background: #f3d9a4; color: inherit; border-radius: 2px; }
       <div class="t">${hl(r.Titel || "(ohne Titel)")}</div>
       ${meta ? `<div class="meta">${meta}</div>` : ""}
       <div class="chips">${chips(r.Bibelstellen, "b")}${chips(r.Schlagwoerter, "")}</div>
-      </summary><dl>${dl}</dl></details></li>`;
+      </summary><dl>${dl}</dl><p class="perma"><a href="werk/${r.id}.html">Eigene Seite zu diesem Werk →</a></p></details></li>`;
   }
 
   function render(more) {
@@ -156,8 +120,6 @@ mark { background: #f3d9a4; color: inherit; border-radius: 2px; }
                         (c === "" || jh(r.j) === +c) && terms.every(t => r.h.includes(t)));
     if (s === "t") res.sort((x, y) => (x.Titel || "").localeCompare(y.Titel || "", "de"));
     else if (s === "j") res.sort((x, y) => (x.j || 9999) - (y.j || 9999) || x.i - y.i);
-    // Markierung arbeitet auf Originaltext: Suchbegriffe ohne Akzent-Normalisierung verwenden
-    terms = q.split(/\s+/).filter(Boolean);
     render(false);
     const p = new URLSearchParams();
     if (q) p.set("q", q); if (b) p.set("b", b); if (g) p.set("g", g); if (c) p.set("c", c); if (s !== "k") p.set("s", s);
@@ -178,7 +140,7 @@ mark { background: #f3d9a4; color: inherit; border-radius: 2px; }
   let timer;
   $("q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 150); });
   ["buch", "gattung", "jh", "sort"].forEach(id => $(id).addEventListener("change", run));
-  $("reset").addEventListener("click", () => { location.hash = ""; fromHash(); run(); $("q").focus(); });
+  $("reset").addEventListener("click", () => { history.replaceState(null, "", location.pathname + location.search); fromHash(); run(); $("q").focus(); });
   $("more").addEventListener("click", () => render(true));
   $("list").addEventListener("click", e => {
     const c = e.target.closest(".chip"); if (!c) return;
