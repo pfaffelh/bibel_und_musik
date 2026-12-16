@@ -3,24 +3,21 @@
 Statische Suchseite für die Citavi-Datenbank „Musik und Bibel“ von Prof. Dr. Werner Berg (Bochum):
 etwa 9100 Werke mit biblischen Stoffen, vor allem Oratorien, Passionen, Kantaten und Opern.
 
-## Rechte (wichtig)
+## Rechte
 
-- Werner Berg ist **alleiniger Autor**. Vermerk überall: „© Werner Berg. Alle Rechte vorbehalten.“
-- Zustimmung (mündlich, 2026-11-02): Peter darf eine Webseite machen, **damit ein Kollege von Berg sie ansehen kann**.
-  Eine allgemeine Veröffentlichung oder offene Lizenz ist damit **nicht** freigegeben.
-- Daraus folgt: kein CSV-Download auf der Seite, keine Lizenzdatei für die Daten, Suchmaschinen ausgesperrt,
-  GitHub-Repo bleibt **privat**. Änderungen daran nur nach ausdrücklicher Rücksprache mit Peter.
+- Werner Berg ist **alleiniger Autor**. Die Daten stehen unter **CC BY 4.0** (Entscheidung Dezember 2026,
+  wie bei Forschungsdaten üblich). Vermerk: „© Werner Berg. Lizenz: CC BY 4.0.“, Volltext in `LICENSE`.
+- Die CSV wird auf der Seite zum Download angeboten; das Repo darf öffentlich sein.
 
 ## Hosting
 
-- Repo: https://github.com/pfaffelh/bibel_und_musik (privat)
-- Seite: https://bibelundmusik.netlify.app/ (Netlify, an das Repo gekoppelt; jeder Push auf `main` veröffentlicht neu)
-- `netlify.toml`: veröffentlicht `docs/`, kein Build, Header `X-Robots-Tag: noindex, nofollow, noarchive`.
-  Zusätzlich `docs/robots.txt` (alles gesperrt) und `<meta name="robots">` in `index.html`.
-- GitHub Pages geht nicht: Peters Konto hat kein Pro (Pages aus privatem Repo abgelehnt, HTTP 422).
-  GitHub Education wäre der Weg dorthin.
-- Netlify hatte anfangs „Visitor access: team members only“ aktiv (HTTP 401); Peter hat das auf öffentlich gestellt.
-  Passwortschutz kostet bei Netlify Geld.
+- Repo: https://github.com/pfaffelh/bibel_und_musik
+- Ziel: https://musikundbibel.de über GitHub Pages (Branch `main`, Ordner `/docs`, `docs/CNAME`),
+  Domain bei INWX wie bei hybridcal (A-Records auf 185.199.108–111.153).
+- Übergangsweise noch https://bibelundmusik.netlify.app/ (Netlify). `netlify.toml` setzt dort
+  `X-Robots-Tag: noindex`, damit die netlify.app-Adresse nicht als Duplikat indiziert wird. Nach dem Umzug
+  die Netlify-Seite löschen.
+- Impressum und Datenschutz erzeugt `build_web.py` (`BETREIBER`, `HOSTER`).
 
 ## Aufbau und Ablauf
 
@@ -28,7 +25,9 @@ etwa 9100 Werke mit biblischen Stoffen, vor allem Oratorien, Passionen, Kantaten
 - `scripts/export_citavi_csv.py <datei.ctv5> data/musik_und_bibel.csv`: liest das Citavi-5-SQLite nur lesend.
   Die Citavi-Datei liegt **nicht** im Repo, sondern in `~/bwSyncShare/Bibel und Musik/musik und  bibel 140216 (Kopie)/`
   (zwei Leerzeichen im Ordnernamen).
-- `scripts/build_web.py` (im Repo-Hauptordner ausführen) erzeugt `docs/daten.js` (`window.META`, `window.DATEN`).
+- `scripts/build_web.py` (im Repo-Hauptordner ausführen) erzeugt alles in `docs/` außer `index.html` und `stil.css`:
+  `daten.js` (`window.META`, `window.DATEN`), Werk-/Buch-/Komponistenseiten, Übersichten, Impressum, Datenschutz,
+  `sitemap.xml`, `robots.txt`, `CNAME` und eine Kopie der CSV. Schalter oben im Skript (`DOMAIN`, `INDEXIEREN`, `HOSTER`).
   Pro Eintrag zusätzlich: `b` = biblische Bücher (aus `Bibelstellen`), `g` = Gattungskategorien
   (Regex auf `Gattung_Besetzung`), `j` = erstes Jahr in `Urauffuehrung`, `id` = erste 8 Zeichen der Citavi-GUID.
 - `docs/index.html`: eine Datei, kein Framework, keine externen Ressourcen. Funktioniert auch per `file://`.
